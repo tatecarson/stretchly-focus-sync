@@ -46,10 +46,8 @@ for entry in $pause_times; do
   fi
 done
 
-# Before resume_on nothing pauses Stretchly, not even a Focus.
-on_break=false
+# Before resume_on, ignore the scheduled times. A Focus still pauses Stretchly.
 if (( today < resume_on )); then
-  on_break=true
   should_pause=false
 fi
 
@@ -67,7 +65,7 @@ screen_locked () {
   fi
 }
 
-if [[ $should_pause == false && $on_break == false ]]; then
+if [[ $should_pause == false ]]; then
   if [[ -n ${STRETCHLY_SYNC_FOCUS:-} ]]; then
     focus=$STRETCHLY_SYNC_FOCUS
   else

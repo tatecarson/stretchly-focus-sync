@@ -48,7 +48,7 @@ pause_times=(
 
 Each entry is a set of days, then a start and end in 24-hour time. Monday is 1 and Sunday is 7. An end earlier than the start runs past midnight. For no regular times, use `pause_times=()`.
 
-`resume_on` is for vacations. Nothing pauses Stretchly before that date, including Do Not Disturb. Set it to `0` if you don't want it.
+`resume_on` is for vacations. Before that date the script ignores `pause_times`, but Do Not Disturb still pauses Stretchly. Set it to `0` if you don't want it.
 
 ## Test
 

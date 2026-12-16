@@ -64,8 +64,10 @@ check "Focus on"                         plain   20300108 2 0800 false  active 3
 check "Focus checked a minute ago"       plain   20300108 2 0800 false  active 60   Work  -- 0 -      active
 check "last check is in the future"      plain   20300108 2 0800 false  active -500 ""    -- 1 -      active
 check "Shortcut fails"                   plain   20300108 2 0800 false  active 301  FAIL  -- 1 -      active
-check "break, scheduled time"            break   20300104 5 1230 false  paused -    ""    -- 0 resume active
-check "break, Focus on"                  break   20300104 5 0800 false  active -    Work  -- 0 -      active
+check "break, scheduled time"            break   20300104 5 1230 false  paused -    ""    -- 1 resume active
+check "break, Focus on"                  break   20300104 5 0800 false  active -    Work  -- 1 pause  paused
+check "break, Focus on, scheduled time"  break   20300104 5 1230 false  active -    Work  -- 1 pause  paused
+check "break, overnight, locked"         break   20300104 5 0300 true   active -    ""    -- 0 -      active
 check "first day back, midnight"         break   20300107 1 0000 true   active -    ""    -- 0 pause  paused
 check "first day back, scheduled time"   break   20300107 1 1230 false  active -    ""    -- 0 pause  paused
 check "no settings file, Focus on"       missing 20300108 2 1230 false  active -    Work  -- 1 pause  paused
