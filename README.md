@@ -1,44 +1,25 @@
 # stretchly-focus-sync
 
-Pauses [Stretchly](https://hovancik.net/stretchly/) while a macOS Focus is on, or at times you set, and resumes it afterward.
+Syncs [Stretchly](https://hovancik.net/stretchly/) with Do Not Disturb on a Mac, so break reminders don't go off during my meetings.
 
-It keeps break reminders from interrupting a class or a meeting. This is a personal script and has no connection to the Stretchly project.
+Pausing Stretchly from its own menu is more cumbersome than turning on Do Not Disturb, and Do Not Disturb silences everything else at the same time. With this running, I turn on Do Not Disturb and Stretchly pauses too. When I turn it off, Stretchly resumes. Any other Focus works the same way.
 
-## If your menu bar freezes on macOS 27
+You can also give it regular times to pause, like a weekly class.
 
-You may be here because `MenuBarAgent` hangs when you unlock your Mac. An earlier version of this script caused that on mine.
-
-It ran `shortcuts run` once a minute to read the current Focus. On macOS 27.0, every run starts a Live Activity in the menu bar. In one hour overnight I counted 60 runs, and `MenuBarAgent` logged 4,320 new scenes for them. I found no log entry showing it remove any. When I unlocked, the widget renderer logged 19,380 view updates within a minute. Both processes had grown past 5 GB.
-
-To see if you have the same problem, check the memory use of both:
-
-```sh
-footprint -p MenuBarAgent | grep phys
-footprint -p WidgetRenderer_Activities | grep phys
-```
-
-Then look for Live Activities starting on a regular beat. Type the full path, because `log` is a builtin in zsh.
-
-```sh
-/usr/bin/log show --last 1h --predicate 'process == "liveactivitiesd" AND eventMessage BEGINSWITH "Activity started:"'
-```
-
-If you see one a minute, something is probably running a Shortcut on a timer. Stop that job, then run `killall MenuBarAgent WidgetRenderer_Activities` to get the memory back. macOS restarts both when it needs them.
-
-This version runs the Shortcut far less. It skips it during your scheduled times, while the screen is locked, and for five minutes after each check. I made that change on December 16, 2026 and haven't yet run it through a normal work week.
+This is a personal script and has no connection to the Stretchly project.
 
 ## What you need
 
 - macOS with Stretchly in `/Applications`
 - A Shortcut named `Stretchly Current Focus` that outputs the name of the current Focus, or nothing when no Focus is on
 
-To make the Shortcut, add the "Get Current Focus" action and follow it with "Stop and Output". Check it before you go on:
+To make the Shortcut, add the "Get Current Focus" action and follow it with "Stop and Output". Turn on Do Not Disturb and check it:
 
 ```sh
 shortcuts run "Stretchly Current Focus" --output-path /tmp/focus.txt; cat /tmp/focus.txt
 ```
 
-With Do Not Disturb on, that prints `Do Not Disturb`.
+That should print `Do Not Disturb`.
 
 ## Install
 
@@ -48,11 +29,13 @@ cd stretchly-focus-sync
 ./install.sh
 ```
 
-The installer creates `~/.config/stretchly-focus-sync/schedule.conf` and loads a LaunchAgent that runs the script from this folder every 60 seconds. If you move the folder, run `install.sh` again.
+The installer creates a settings file and loads a LaunchAgent that runs the script from this folder every minute. If you move the folder, run `install.sh` again.
 
-## Set your times
+The script checks Do Not Disturb at most every five minutes, so Stretchly can take that long to catch up. It doesn't check while the screen is locked.
 
-Edit `~/.config/stretchly-focus-sync/schedule.conf`. It stays outside the repo so you don't publish your week by accident. Changes apply on the next run, so there is nothing to reload.
+## Set regular times
+
+This part is optional. Edit `~/.config/stretchly-focus-sync/schedule.conf`. The script reads it on every run, so there is nothing to reload.
 
 ```sh
 resume_on=2030-01-07
@@ -63,11 +46,9 @@ pause_times=(
 )
 ```
 
-Each entry is a set of days, then a start and end in 24-hour time. Monday is 1 and Sunday is 7. An end earlier than the start runs past midnight.
+Each entry is a set of days, then a start and end in 24-hour time. Monday is 1 and Sunday is 7. An end earlier than the start runs past midnight. For no regular times, use `pause_times=()`.
 
-`resume_on` is for vacations. Nothing pauses Stretchly before that date, not even a Focus. Set it to `0` if you don't want it.
-
-Outside your scheduled times, the script checks Focus at most every five minutes, so Stretchly can be that late to notice a change.
+`resume_on` is for vacations. Nothing pauses Stretchly before that date, including Do Not Disturb. Set it to `0` if you don't want it.
 
 ## Test
 

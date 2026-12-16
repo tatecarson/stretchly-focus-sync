@@ -53,11 +53,9 @@ if (( today < resume_on )); then
   should_pause=false
 fi
 
-# Only ask macOS for the active Focus when the schedule has not already decided.
-# Every run of the Shortcut starts a Live Activity, and macOS 27 does not seem
-# to clear them out of the menu bar. Running it each minute overnight froze
-# MenuBarAgent on unlock. So skip it while the screen is locked, and otherwise
-# ask at most every 5 minutes.
+# Only ask for the active Focus when the schedule has not already decided, and
+# never while locked or more than every 5 minutes. Each run of the Shortcut
+# leaves a Live Activity behind, and too many of them freeze the menu bar.
 check_file=${state_file%.state}.last-check
 check_every=290 # seconds, just under 5 minutes because launchd runs drift
 
